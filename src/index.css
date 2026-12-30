@@ -1,3 +1,187 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --spring: linear(
+    0, 0.096, 0.296, 0.509, 0.693, 0.832, 0.926, 0.982, 1.012, 1.024, 1.025,
+    1.022, 1.016, 1.011, 1.007, 1.003, 1.001, 1, 1, 0.999, 1
+  );
+  --ground: #dfe1e6;
+  --panel: #ffffff;
+  --chat: #f4f5f7;
+  --control: #e6e8ec;
+  --raised: #ffffff;
+  --frame: #b9bdc7;
+  --text: #1e1f22;
+  --muted: #5c5e66;
+  --hover: #5865f21f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #1a1b1e;
+    --panel: #2b2d31;
+    --chat: #313338;
+    --control: #3c3e45;
+    --raised: #383a40;
+    --frame: #111214;
+    --text: #f2f3f5;
+    --muted: #b5bac1;
+    --hover: #5865f240;
+  }
+}
+
+@theme inline {
+  --font-sans: "Jersey 10", system-ui, sans-serif;
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-chat: var(--chat);
+  --color-control: var(--control);
+  --color-raised: var(--raised);
+  --color-frame: var(--frame);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-hover: var(--hover);
+  --color-blurple: #5865f2;
+}
+
+@layer base {
+  body {
+    background: var(--ground);
+    color: var(--text);
+    font-size: 20px;
+    line-height: 1.1;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: #5865f2;
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 4px solid transparent;
+    outline-offset: -4px;
+  }
+}
+
+.pixel-art {
+  image-rendering: pixelated;
+}
+
+.pixel-corners,
+.pixel-panel::before,
+.pixel-popover::before,
+.pixel-popover::after {
+  clip-path: polygon(
+    0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0,
+    calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px,
+    calc(100% - 4px) 8px, 100% 8px,
+    100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px),
+    calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px),
+    calc(100% - 8px) 100%,
+    8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px),
+    4px calc(100% - 8px), 0 calc(100% - 8px)
+  );
+}
+
+.pixel-panel,
+.pixel-popover {
+  position: relative;
+  isolation: isolate;
+}
+
+.pixel-popover {
+  position: absolute;
+}
+
+.pixel-panel::before,
+.pixel-popover::before,
+.pixel-popover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--panel-color, var(--panel));
+}
+
+.pixel-popover::before {
+  inset: -4px;
+  background: var(--frame);
+}
+
+.pixel-popover::after {
+  background: var(--raised);
+}
+
+input.pixel-corners:focus-visible,
+button.pixel-corners:focus-visible::after {
+  --side: linear-gradient(var(--ring, #5865f2) 0 0);
+  background-image:
+    var(--side), var(--side), var(--side), var(--side),
+    var(--side), var(--side), var(--side), var(--side);
+  background-position:
+    0 0, 0 100%, 0 0, 100% 0,
+    4px 4px, calc(100% - 4px) 4px, 4px calc(100% - 4px), calc(100% - 4px) calc(100% - 4px);
+  background-size:
+    100% 4px, 100% 4px, 4px 100%, 4px 100%,
+    4px 4px, 4px 4px, 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
+}
+
+button.pixel-corners {
+  position: relative;
+}
+
+button.pixel-corners:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+button.bg-blurple,
+button[aria-pressed="true"] {
+  --ring: var(--text);
+}
+
+.pill {
+  transition: transform 0.45s var(--spring);
+  will-change: transform;
+}
+
+.value {
+  animation: value-in 0.24s ease-out;
+}
+
+@keyframes value-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+button {
+  transition:
+    scale 0.3s var(--spring),
+    color 0.2s;
+}
+
+button:active {
+  scale: 0.95;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill,
+  .value,
+  button {
+    animation: none;
+    transition: none;
+  }
+}
+
+.pixel-button {
+  box-shadow: inset 0 -4px #0000002e;
+}

@@ -1,91 +1,82 @@
-import { useState, useRef } from "react";
-import DisplayOutput from "./components/DisplayOutput";
-import Inputs from "./components/Inputs";
+import { useState } from "react";
 import { Analytics } from "@vercel/analytics/react";
-import { PiClockCountdownBold } from "react-icons/pi";
-import { RiRefreshLine } from "react-icons/ri";
-import "./style/app.css";
-import "./style/font.css";
-import { motion } from "motion/react";
+import { motion, MotionConfig, stagger } from "motion/react";
+import DateTimePicker from "./components/DateTimePicker";
+import DiscordPreview from "./components/DiscordPreview";
+import FormatList from "./components/FormatList";
+import { spring } from "./utils/motion";
+
+const page = {
+  shown: { transition: { delayChildren: stagger(0.09) } },
+};
+
+const rise = {
+  hidden: { opacity: 0, y: 28, scale: 0.97 },
+  shown: { opacity: 1, y: 0, scale: 1, transition: { ...spring, visualDuration: 0.6 } },
+};
+
+const stampDown = {
+  hidden: { opacity: 0, scale: 1.8, rotate: -20 },
+  shown: { opacity: 1, scale: 1, rotate: 0, transition: { ...spring, bounce: 0.4 } },
+};
+
+const nextFullHour = () => {
+  const date = new Date();
+  date.setHours(date.getHours() + 1, 0, 0, 0);
+  return date;
+};
 
 function App() {
-  const inputRef = useRef();
-  const [timestamp, setTimestamp] = useState("");
-
-  const handleTimestampGeneration = (date, time, style) => {
-    const dateTime = new Date(`${date}T${time}`).getTime() / 1000;
-    const discordTimestamp = `<t:${dateTime}:${style}>`;
-    setTimestamp(discordTimestamp);
-  };
-
-  const handleReset = () => {
-    inputRef.current.reset();
-    setTimestamp("");
-  };
+  const [date, setDate] = useState(nextFullHour);
+  const [style, setStyle] = useState("R");
 
   return (
-    <div className="flex items-center justify-center min-h-screen p-4 overflow-hidden relative selection:bg-purple-500/30">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-purple-600/20 rounded-full blur-[120px]" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-600/20 rounded-full blur-[120px]" />
-      </div>
-
+    <MotionConfig reducedMotion="user">
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
-        className="relative z-10 flex flex-col items-center p-8 sm:p-10 gap-8 bg-black/40 backdrop-blur-2xl rounded-3xl border border-white/10 shadow-2xl max-w-lg w-full"
+        variants={page}
+        initial="hidden"
+        animate="shown"
+        className="mx-auto flex min-h-dvh max-w-250 flex-col justify-center gap-4 p-4 sm:gap-5 sm:px-8"
       >
-        <header className="flex flex-col items-center gap-3">
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{
-              type: "spring",
-              stiffness: 260,
-              damping: 20,
-              delay: 0.1,
-            }}
-            className="p-4 bg-linear-to-br from-yellow-400/20 to-orange-500/20 rounded-2xl border border-yellow-500/20 shadow-lg mb-2"
+        <motion.header
+          variants={rise}
+          className="flex flex-col gap-x-6 gap-y-1 md:flex-row md:items-center md:justify-between"
+        >
+          <h1 className="flex items-center gap-3 text-[36px] leading-none sm:text-[44px]">
+            <motion.img
+              variants={stampDown}
+              src="/timestamp.svg"
+              alt=""
+              className="pixel-art size-8 sm:size-12"
+            />
+            DiscordStamps
+          </h1>
+          <p className="text-[18px] text-muted sm:text-[22px]">
+            Paste the code. Everyone sees their own time.
+          </p>
+        </motion.header>
+
+        <main className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+          <motion.section
+            variants={rise}
+            aria-label="Date, time and format"
+            className="pixel-panel z-10 flex flex-col p-3 sm:p-4"
           >
-            <PiClockCountdownBold className="text-5xl text-yellow-400 drop-shadow-[0_0_15px_rgba(250,204,21,0.5)]" />
-          </motion.div>
-          <div className="text-center">
-            <h1 className="text-3xl sm:text-4xl font-bold bg-clip-text text-transparent bg-linear-to-r from-white to-white/70">
-              DiscordStamps
-            </h1>
-            <p className="text-white/40 text-sm mt-1 font-medium">
-              Create dynamic timestamps for Discord
-            </p>
-          </div>
-        </header>
+            <DateTimePicker date={date} onChange={setDate} />
+            <FormatList date={date} selected={style} onSelect={setStyle} />
+          </motion.section>
 
-        <div className="w-full flex flex-col gap-6">
-          <Inputs
-            generatedTimestamp={handleTimestampGeneration}
-            ref={inputRef}
-          />
-
-          <div className="w-full h-px bg-linear-to-r from-transparent via-white/10 to-transparent" />
-
-          <DisplayOutput timestamp={timestamp} />
-
-          <motion.button
-            whileHover={{
-              scale: 1.02,
-              backgroundColor: "rgba(255, 255, 255, 0.1)",
-            }}
-            whileTap={{ scale: 0.98 }}
-            onClick={handleReset}
-            className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-white/10 bg-white/5 text-white/80 font-semibold hover:text-white transition-all shadow-lg hover:shadow-xl hover:border-white/20 group"
+          <motion.section
+            variants={rise}
+            aria-label="Preview in Discord"
+            className="pixel-panel [--panel-color:var(--chat)]"
           >
-            <RiRefreshLine className="text-xl transition-transform group-hover:-rotate-180 duration-500" />
-            Reset to current time
-          </motion.button>
-        </div>
+            <DiscordPreview date={date} style={style} />
+          </motion.section>
+        </main>
       </motion.div>
       <Analytics />
-    </div>
+    </MotionConfig>
   );
 }
 
